@@ -86,18 +86,20 @@ A reinstall **wipes these**. Re-apply them afterwards (`patches/release-c3-local
 | File | Change | Why |
 |---|---|---|
 | `system/athena/registration.py` | Hide the "Unofficial Hardware" offroad banner (`set_offroad_alert(..., False)`) | Device is end-of-life and permanently unregistered; banner is noise. (Added July 2026.) |
+| `selfdrive/controls/lib/events.py` | "Steer Unavailable Below 37 mph" alert: `VisualAlert.steerRequired` → `VisualAlert.none` | Below ~37 mph (60 km/h) this car can't steer. The alert's `steerRequired` tag was sent to the car (LKAS11 `CF_Lkas_SysWarning`) and covered the speedometer on the instrument cluster. The comma screen alert and sound remain; real hands-on-wheel warnings still reach the cluster. (Added 2026-12-06.) |
 | `selfdrive/monitoring/helpers.py` | `_DISTRACTED_TIME` **11 → 16** s | Scratching head / touching face set off distracted alerts too fast. Now green 8s, orange 10s, red 16s (was 3/5/11). Detection itself is unchanged. (Added 2026-12-06.) |
 
 Notes:
 - Lowering `_FACE_THRESHOLD` does **not** help with face-touch alerts on this version. A fully hidden face drops into the gentler wheel-touch timer (30 s). Quick alerts come from the *distracted* timer, which is what the patch relaxes.
-- Original file is saved on the device at `/data/helpers.py.orig`.
+- Originals are saved on the device at `/data/helpers.py.orig` and `/data/events.py.orig`.
+- Real low-speed steering (below 37 mph) on this car needs hardware: a "smartMDPS" module. sunnypilot detects it automatically (CAN 0x2AA) and drops the minimum steer speed to 0.
 
 Apply after a reinstall:
 ```bash
 scp -i ~/.ssh/comma3_new_ed25519 patches/release-c3-local-patches.diff comma@<device-ip>:/tmp/
 ssh -i ~/.ssh/comma3_new_ed25519 comma@<device-ip> 'cd /data/openpilot && git apply /tmp/release-c3-local-patches.diff && git diff --stat && sudo reboot'
 ```
-Undo: `cd /data/openpilot && git checkout -- selfdrive/monitoring/helpers.py system/athena/registration.py && sudo reboot`
+Undo: `cd /data/openpilot && git checkout -- selfdrive/controls/lib/events.py selfdrive/monitoring/helpers.py system/athena/registration.py && sudo reboot`
 
 ---
 
@@ -145,4 +147,4 @@ git push git@github.com:kjoyner12/openpilot.git release-c3 staging-tici staging-
 - **2025-07 → 2026-07:** sunnypilot 0.10.1 `staging-tici`.
 - **2026-07-25:** factory reset → `installer.comma.ai/sunnypilot/release-c3` (0.9.7.1, AGNOS 10.1, North Dakota model).
 - **2026-12-05:** verified over SSH; created this mirror and restore kit; fresh params + AGNOS 10.1 backups.
-- **2026-12-06:** local patch: distracted-alert timer 11 → 16 s.
+- **2026-12-06:** local patches: distracted-alert timer 11 → 16 s; low-speed steer notice kept off the cluster.

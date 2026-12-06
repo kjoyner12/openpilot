@@ -1,3 +1,16 @@
+diff --git a/selfdrive/controls/lib/events.py b/selfdrive/controls/lib/events.py
+index bcdc4a6..b778888 100755
+--- a/selfdrive/controls/lib/events.py
++++ b/selfdrive/controls/lib/events.py
+@@ -240,7 +240,7 @@ def below_steer_speed_alert(CP: car.CarParams, CS: car.CarState, sm: messaging.S
+     f"Steer Unavailable Below {get_display_speed(CP.minSteerSpeed, metric)}",
+     "",
+     AlertStatus.userPrompt, AlertSize.small,
+-    Priority.LOW, VisualAlert.steerRequired, AudibleAlert.prompt, 0.4)
++    Priority.LOW, VisualAlert.none, AudibleAlert.prompt, 0.4)  # LOCAL PATCH (was steerRequired): keep low-speed notice off the car cluster
+ 
+ 
+ def calibration_incomplete_alert(CP: car.CarParams, CS: car.CarState, sm: messaging.SubMaster, metric: bool, soft_disable_time: int) -> Alert:
 diff --git a/selfdrive/monitoring/helpers.py b/selfdrive/monitoring/helpers.py
 index ec41b78..c9212ea 100644
 --- a/selfdrive/monitoring/helpers.py
