@@ -1,0 +1,26 @@
+diff --git a/selfdrive/monitoring/helpers.py b/selfdrive/monitoring/helpers.py
+index ec41b78..c9212ea 100644
+--- a/selfdrive/monitoring/helpers.py
++++ b/selfdrive/monitoring/helpers.py
+@@ -25,7 +25,7 @@ class DRIVER_MONITOR_SETTINGS:
+     self._AWARENESS_TIME = 30. # passive wheeltouch total timeout
+     self._AWARENESS_PRE_TIME_TILL_TERMINAL = 15.
+     self._AWARENESS_PROMPT_TIME_TILL_TERMINAL = 6.
+-    self._DISTRACTED_TIME = 11. # active monitoring total timeout
++    self._DISTRACTED_TIME = 16.  # LOCAL PATCH (was 11.): more grace before distracted alerts (green 8s, orange 10s, red 16s)
+     self._DISTRACTED_PRE_TIME_TILL_TERMINAL = 8.
+     self._DISTRACTED_PROMPT_TIME_TILL_TERMINAL = 6.
+ 
+diff --git a/system/athena/registration.py b/system/athena/registration.py
+index 6f6d065..91f4c38 100755
+--- a/system/athena/registration.py
++++ b/system/athena/registration.py
+@@ -92,7 +92,7 @@ def register(show_spinner=False) -> str | None:
+ 
+   if dongle_id:
+     params.put("DongleId", dongle_id)
+-    set_offroad_alert("Offroad_UnofficialHardware", (dongle_id == UNREGISTERED_DONGLE_ID) and not PC)
++    set_offroad_alert("Offroad_UnofficialHardware", False)  # EOL device, permanently unregistered, banner suppressed
+   return dongle_id
+ 
+ 
